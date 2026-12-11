@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaketKu - E-Commerce Langganan Paket Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root { --primary-color: #764ba2; --secondary-color: #667eea; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+
+        /* ===== LOGIN PAGE ===== */
+        #loginPage {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: none; }
+        .btn-primary { background: #764ba2; border: none; }
+        .btn-primary:hover { background: #5a3782; }
+
+        /* ===== MAIN APP ===== */
+        #mainApp { display: none; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-paket { transition: transform 0.3s; border: none; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); height: 100%; }
+        .card-paket:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .badge-b2c { background-color: #e3f2fd; color: #0d6efd; }
+        .badge-b2b { background-color: #f3e5f5; color: #7b1fa2; }
+        .price-tag { font-size: 1.25rem; font-weight: 700; color: #764ba2; }
+        .btn-beli { background: #764ba2; color: white; border-radius: 20px; padding: 8px 20px; }
+        .btn-beli:hover { background: #5a3782; color: white; }
+        .filter-btn.active { background-color: #764ba2; color: white; border-color: #764ba2; }
+        .footer { background: #2d2d2d; color: #aaa; padding: 20px 0; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HALAMAN LOGIN (HANYA LOGIN)                                   -->
+<!-- ============================================================ -->
+<div id="loginPage">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card login-card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-1 fw-bold" style="color: #764ba2;"><i class="bi bi-box-seam"></i> PaketKu</h3>
+                        <p class="text-center text-muted small mb-4">Langganan Paket Digital dalam Satu Platform</p>
+
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="loginEmail" placeholder="nama@email.com" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Kata Sandi</label>
+                                <input type="password" class="form-control" id="loginPassword" placeholder="********" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2">Masuk</button>
+                            <div id="loginError" class="text-danger mt-2 small"></div>
+                        </form>
+
+                        <div class="alert alert-light mt-4 mb-0 small text-center">
+                            <strong>Demo Login:</strong><br>
+                            B2C: <code>demo@paketku.com</code> / <code>123456</code><br>
+                            B2B: <code>bisnis@paketku.com</code> / <code>123456</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- HALAMAN UTAMA (KATALOG PAKET)                                 -->
+<!-- ============================================================ -->
+<div id="mainApp">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-box-seam"></i> PaketKu</a>
+            <div class="d-flex align-items-center text-white">
+                <span id="userGreeting" class="me-3 small"></span>
+                <button class="btn btn-outline-light btn-sm" id="logoutBtn">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header & Search -->
+    <div class="container mt-5">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2 class="fw-bold" style="color: #333;">Langganan Paket Digital</h2>
+                <p class="text-muted">Akses hiburan, produktivitas, dan kreativitas dalam satu platform.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Cari paket...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="d-flex gap-2 mb-4 flex-wrap">
+            <button class="btn btn-outline-secondary filter-btn active" data-filter="all">Semua</button>
+            <button class="btn btn-outline-secondary filter-btn" data-filter="B2C">B2C (Personal)</button>
+            <button class="btn btn-outline-secondary filter-btn" data-filter="B2B">B2B (Bisnis)</button>
+        </div>
+
+        <!-- Katalog Grid -->
+        <div class="row g-4" id="katalogContainer"></div>
+
+        <!-- Riwayat Langganan -->
+        <div class="mt-5">
+            <h5 class="fw-bold"><i class="bi bi-clock-history"></i> Riwayat Langganan Saya</h5>
+            <div id="riwayatContainer" class="row g-3"></div>
+        </div>
+    </div>
+
+    <!-- Modal Pembelian -->
+    <div class="modal fade" id="beliModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Konfirmasi Langganan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="confirmBeli">Konfirmasi & Bayar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert">
+            <div class="toast-header bg-success text-white">
+                <strong class="me-auto">PaketKu</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 PaketKu. Model: Membership, Affiliate, Subscription.</p>
+        </div>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+// DATA PAKET DIGITAL (Harga riil Indonesia)
+// ============================================================
+const paketDigital = [
+    // Netflix
+    { id: 1, nama: "Netflix Ponsel", provider: "Netflix", tipe: "B2C", harga: 49000, satuan: "/bulan", desc: "1 akun mobile, kualitas SD, tanpa iklan.", icon: "bi-phone", warna: "#E50914" },
+    { id: 2, nama: "Netflix Standar", provider: "Netflix", tipe: "B2C", harga: 139000, satuan: "/bulan", desc: "2 akun, Full HD, download di 2 perangkat.", icon: "bi-tv", warna: "#E50914" },
+    { id: 3, nama: "Netflix Premium", provider: "Netflix", tipe: "B2B", harga: 169000, satuan: "/bulan", desc: "4 akun, Ultra HD, audio spasial. Cocok untuk tim.", icon: "bi-building", warna: "#E50914" },
+
+    // Spotify
+    { id: 4, nama: "Spotify Premium Standard", provider: "Spotify", tipe: "B2C", harga: 59900, satuan: "/bulan", desc: "1 akun, bebas iklan, kualitas tinggi, offline.", icon: "bi-music-note-beamed", warna: "#1DB954" },
+    { id: 5, nama: "Spotify Premium Platinum", provider: "Spotify", tipe: "B2C", harga: 119900, satuan: "/bulan", desc: "3 akun, lossless audio, AI DJ.", icon: "bi-headphones", warna: "#1DB954" },
+    { id: 6, nama: "Spotify Student", provider: "Spotify", tipe: "B2C", harga: 29900, satuan: "/bulan", desc: "1 akun terverifikasi mahasiswa.", icon: "bi-mortarboard", warna: "#1DB954" },
+
+    // YouTube Premium
+    { id: 7, nama: "YouTube Premium Individual", provider: "YouTube", tipe: "B2C", harga: 69000, satuan: "/bulan", desc: "1 akun, bebas iklan, background play, Music.", icon: "bi-youtube", warna: "#FF0000" },
+    { id: 8, nama: "YouTube Premium Family", provider: "YouTube", tipe: "B2B", harga: 139000, satuan: "/bulan", desc: "Hingga 6 akun keluarga/tim kecil.", icon: "bi-people", warna: "#FF0000" },
+    { id: 9, nama: "YouTube Premium Student", provider: "YouTube", tipe: "B2C", harga: 41500, satuan: "/bulan", desc: "1 akun mahasiswa aktif.", icon: "bi-mortarboard", warna: "#FF0000" },
+
+    // Microsoft 365
+    { id: 10, nama: "Microsoft 365 Basic", provider: "Microsoft", tipe: "B2C", harga: 319989, satuan: "/tahun", desc: "1 orang, 100GB OneDrive, Outlook.", icon: "bi-envelope", warna: "#0078D4" },
+    { id: 11, nama: "Microsoft 365 Personal", provider: "Microsoft", tipe: "B2C", harga: 1359999, satuan: "/tahun", desc: "1 orang, 1TB, aplikasi Office lengkap.", icon: "bi-file-earmark-word", warna: "#0078D4" },
+    { id: 12, nama: "Microsoft 365 Family", provider: "Microsoft", tipe: "B2B", harga: 1699999, satuan: "/tahun", desc: "Hingga 6 orang, 1TB/orang, Office lengkap.", icon: "bi-house-heart", warna: "#0078D4" },
+
+    // Canva
+    { id: 13, nama: "Canva Pro Lite (30 Hari)", provider: "Canva", tipe: "B2C", harga: 38000, satuan: "/bulan", desc: "Akses Pro Lite via Telkomsel, 2GB kuota.", icon: "bi-palette", warna: "#00C4CC" },
+    { id: 14, nama: "Canva Pro (Tahunan)", provider: "Canva", tipe: "B2B", harga: 1000000, satuan: "/tahun", desc: "1 akun Pro penuh, aset premium, brand kit.", icon: "bi-briefcase", warna: "#00C4CC" }
+];
+
+// ============================================================
+// INISIALISASI USER DEMO (hanya akun yang sudah ada)
+// ============================================================
+if (!localStorage.getItem('paketku_users')) {
+    const demoUsers = [
+        { email: 'demo@paketku.com', password: '123456', name: 'Demo User', role: 'B2C' },
+        { email: 'bisnis@paketku.com', password: '123456', name: 'PT Maju Jaya', role: 'B2B' }
+    ];
+    localStorage.setItem('paketku_users', JSON.stringify(demoUsers));
+}
+
+// ============================================================
+// LOGIN LOGIC (tanpa register)
+// ============================================================
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const pass = document.getElementById('loginPassword').value;
+    const users = JSON.parse(localStorage.getItem('paketku_users'));
+    const user = users.find(u => u.email === email && u.password === pass);
+
+    if (user) {
+        localStorage.setItem('paketku_currentUser', JSON.stringify(user));
+        showMainApp();
+    } else {
+        document.getElementById('loginError').innerText = 'Email atau kata sandi salah.';
+    }
+});
+
+// ============================================================
+// TAMPILKAN APP UTAMA / LOGIN
+// ============================================================
+function showMainApp() {
+    const currentUser = JSON.parse(localStorage.getItem('paketku_currentUser'));
+    if (!currentUser) {
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        return;
+    }
+
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('userGreeting').innerHTML = `<i class="bi bi-person-circle"></i> ${currentUser.name} (${currentUser.role})`;
+
+    renderKatalog();
+    renderRiwayat();
+}
+
+// ============================================================
+// RENDER KATALOG
+// ============================================================
+let filterTipe = 'all';
+let searchQuery = '';
+
+function renderKatalog() {
+    const container = document.getElementById('katalogContainer');
+    container.innerHTML = '';
+
+    const filtered = paketDigital.filter(item => {
+        const matchTipe = filterTipe === 'all' || item.tipe === filterTipe;
+        const matchSearch = item.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            item.provider.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchTipe && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-12 text-center py-5 text-muted">Tidak ada paket ditemukan.</div>`;
+        return;
+    }
+
+    filtered.forEach(item => {
+        const badgeClass = item.tipe === 'B2C' ? 'badge-b2c' : 'badge-b2b';
+        const hargaFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(item.harga);
+
+        const card = document.createElement('div');
+        card.className = 'col-md-4 col-lg-3';
+        card.innerHTML = `
+            <div class="card card-paket p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="rounded-circle p-2" style="background: ${item.warna}20; color: ${item.warna};">
+                        <i class="bi ${item.icon} fs-4"></i>
+                    </div>
+                    <span class="badge ${badgeClass} rounded-pill">${item.tipe}</span>
+                </div>
+                <h6 class="fw-bold mb-1">${item.nama}</h6>
+                <small class="text-muted d-block mb-2">${item.provider}</small>
+                <p class="small text-secondary flex-grow-1">${item.desc}</p>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        <span class="price-tag">${hargaFormatted}</span>
+                        <small class="text-muted">${item.satuan}</small>
+                    </div>
+                    <button class="btn btn-beli btn-sm" onclick="openModal(${item.id})">Langganan</button>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// ============================================================
+// RENDER RIWAYAT LANGGANAN
+// ============================================================
+function renderRiwayat() {
+    const currentUser = JSON.parse(localStorage.getItem('paketku_currentUser'));
+    const allLangganan = JSON.parse(localStorage.getItem('paketku_langganan')) || [];
+    const myLangganan = allLangganan.filter(l => l.user === currentUser.email);
+
+    const container = document.getElementById('riwayatContainer');
+    if (myLangganan.length === 0) {
+        container.innerHTML = `<div class="col-12 text-muted small fst-italic">Belum ada langganan aktif. Mulai langganan paket pertama Anda!</div>`;
+        return;
+    }
+
+    container.innerHTML = '';
+    myLangganan.reverse().forEach(l => {
+        const hargaFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(l.harga);
+        const tanggal = new Date(l.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        container.innerHTML += `
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm p-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi ${l.icon} fs-4" style="color:${l.warna};"></i>
+                        <div>
+                            <div class="fw-bold small">${l.nama}</div>
+                            <div class="text-muted small">${hargaFormatted} ${l.satuan} • ${tanggal}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+// ============================================================
+// MODAL PEMBELIAN
+// ============================================================
+let selectedPaket = null;
+let beliModal;
+
+window.openModal = function(id) {
+    if (!beliModal) beliModal = new bootstrap.Modal(document.getElementById('beliModal'));
+    const currentUser = JSON.parse(localStorage.getItem('paketku_currentUser'));
+    selectedPaket = paketDigital.find(p => p.id === id);
+    const hargaFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(selectedPaket.harga);
+
+    document.getElementById('modalBody').innerHTML = `
+        <div class="text-center mb-3">
+            <i class="bi ${selectedPaket.icon} fs-1" style="color: ${selectedPaket.warna};"></i>
+            <h5 class="mt-2">${selectedPaket.nama}</h5>
+            <p class="text-muted small">${selectedPaket.desc}</p>
+            <h4 class="fw-bold" style="color: #764ba2;">${hargaFormatted} <small class="fs-6 text-muted">${selectedPaket.satuan}</small></h4>
+        </div>
+        <div class="alert alert-info small mb-0">
+            <i class="bi bi-info-circle"></i> Anda akan berlangganan sebagai <strong>${currentUser.role}</strong> (${currentUser.name}).
+        </div>
+    `;
+    beliModal.show();
+};
+
+document.getElementById('confirmBeli').addEventListener('click', function() {
+    if (!selectedPaket) return;
+    const currentUser = JSON.parse(localStorage.getItem('paketku_currentUser'));
+
+    let langganan = JSON.parse(localStorage.getItem('paketku_langganan')) || [];
+    langganan.push({
+        ...selectedPaket,
+        user: currentUser.email,
+        tanggal: new Date().toISOString()
+    });
+    localStorage.setItem('paketku_langganan', JSON.stringify(langganan));
+
+    beliModal.hide();
+
+    const toastEl = document.getElementById('liveToast');
+    const toast = new bootstrap.Toast(toastEl);
+    document.getElementById('toastMessage').innerText = `Berhasil berlangganan ${selectedPaket.nama}!`;
+    toast.show();
+
+    renderRiwayat();
+});
+
+// ============================================================
+// FILTER, SEARCH, LOGOUT
+// ============================================================
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        filterTipe = this.dataset.filter;
+        renderKatalog();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', function(e) {
+    searchQuery = e.target.value;
+    renderKatalog();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    localStorage.removeItem('paketku_currentUser');
+    document.getElementById('loginForm').reset();
+    document.getElementById('loginError').innerText = '';
+    showMainApp();
+});
+
+// ============================================================
+// START
+// ============================================================
+showMainApp();
+</script>
+</body>
+</html>
